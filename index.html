@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trade Services Portal</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: hsl(210 20% 98%);
+      --fg: hsl(220 20% 18%);
+      --card: hsl(0 0% 100%);
+      --primary: hsl(214 80% 52%);
+      --primary-fg: hsl(0 0% 100%);
+      --secondary: hsl(214 30% 95%);
+      --muted: hsl(210 15% 95%);
+      --muted-fg: hsl(215 14% 46%);
+      --accent: hsl(214 80% 96%);
+      --accent-fg: hsl(214 80% 42%);
+      --border: hsl(214 20% 90%);
+      --nav-icon: hsl(215 14% 64%);
+      --radius: 0.75rem;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--fg); margin: 0; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-direction: column; align-items: center;
+      width: 64px; height: 100vh; flex-shrink: 0;
+      background: var(--card); border-right: 1px solid var(--border);
+      padding: 24px 0; gap: 4px; overflow: visible;
+    }
+    .sidebar-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700;
+      font-size: 13px; margin-bottom: 20px; flex-shrink: 0;
+    }
+    .nav-btn {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: none; cursor: pointer;
+      color: var(--nav-icon); transition: background 0.15s, color 0.15s;
+      position: relative; flex-shrink: 0;
+    }
+    .nav-btn:hover { background: var(--muted); color: var(--fg); }
+    .nav-btn.active { background: var(--accent); color: var(--accent-fg); }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-tooltip {
+      position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+      background: var(--fg); color: white; font-size: 12px; font-weight: 500;
+      padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+      pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 1000;
+    }
+    .nav-btn:hover .nav-tooltip { opacity: 1; }
+    .main { flex: 1; overflow-y: auto; }
+    .content { max-width: 1024px; margin: 0 auto; padding: 40px 32px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: hsl(214 80% 52% / 0.3); box-shadow: 0 4px 12px hsl(214 20% 50% / 0.12); }
+    .card.clickable:hover .card-title { color: var(--primary); }
+    .page-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 700; color: var(--fg); }
+    .page-subtitle { margin-top: 8px; color: var(--muted-fg); font-size: 14px; line-height: 1.6; }
+    .card-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--fg); transition: color 0.15s; }
+    .card-desc { font-size: 14px; color: var(--muted-fg); line-height: 1.6; flex: 1; margin: 8px 0 16px; }
+    .explore-link { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: var(--primary); }
+    .explore-link svg { width: 16px; height: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 32px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .icon-box { width: 40px; height: 40px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-box svg { width: 20px; height: 20px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted-fg); background: none; border: none; cursor: pointer; margin-bottom: 24px; padding: 0; font-family: inherit; transition: color 0.15s; }
+    .back-btn:hover { color: var(--fg); }
+    .back-btn svg { width: 16px; height: 16px; }
+    .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 9999px; }
+    .badge svg { width: 11px; height: 11px; }
+    .badge-secondary { background: var(--secondary); color: var(--fg); }
+    .badge-outline { border: 1px solid var(--border); color: var(--muted-fg); background: transparent; }
+    pre { background: var(--muted); border-radius: 8px; padding: 12px 16px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--fg); overflow-x: auto; white-space: pre; line-height: 1.5; }
+    .stack { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+    .text-sm { font-size: 14px; }
+    .text-muted { color: var(--muted-fg); }
+    .text-primary { color: var(--primary); }
+    .mt-2 { margin-top: 8px; }
+    .timeline { margin-top: 40px; position: relative; }
+    .timeline::before { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+    .timeline-step { position: relative; padding-left: 56px; margin-bottom: 32px; }
+    .step-num { position: absolute; left: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--primary); }
+    .step-api { display: inline-flex; align-items: center; gap: 6px; background: var(--muted); border-radius: 6px; padding: 6px 12px; font-size: 13px; font-family: ui-monospace, monospace; color: var(--fg); }
+    .step-api svg { width: 13px; height: 13px; color: var(--muted-fg); }
+    details summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--primary); user-select: none; margin-top: 16px; }
+    details summary::-webkit-details-marker { display: none; }
+    details summary svg { width: 15px; height: 15px; }
+    .rich-doc { margin-top: 12px; background: hsl(210 15% 97%); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .doc-h { font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 6px; }
+    .doc-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .doc-table th { text-align: left; font-weight: 600; color: var(--fg); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border); }
+    .doc-table td { padding: 6px 10px 6px 0; color: var(--muted-fg); border-bottom: 1px solid hsl(214 20% 93%); vertical-align: top; line-height: 1.4; }
+    .doc-table td.mono { font-family: ui-monospace, monospace; font-size: 11px; }
+    .endpoint-code { display: block; background: var(--muted); border-radius: 6px; padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 13px; margin-top: 4px; }
+    .method { color: var(--primary); font-weight: 700; }
+    .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--muted-fg); line-height: 1.5; margin-bottom: 4px; }
+    .check-item svg { width: 14px; height: 14px; color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+    .ext-link { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: var(--primary); text-decoration: none; }
+    .ext-link svg { width: 13px; height: 13px; }
+    .ext-link:hover { text-decoration: underline; }
+    .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--fg); }
+    .api-name { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 600; color: var(--fg); }
+    .placeholder { text-align: center; padding: 80px 20px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const e = React.createElement;
+const { useState, useEffect } = React;
+
+function svgIcon(d) {
+  return e('svg', {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:'2', strokeLinecap:'round', strokeLinejoin:'round', dangerouslySetInnerHTML:{__html:d}});
+}
+const ICONS = {
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  grad: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>',
+  finger: '<path d="M2 13.5V10a10 10 0 0 1 20 0v3.5"/><path d="M6 12v-1.5a6 6 0 0 1 12 0V12"/><path d="M12 12v5"/><path d="M10 18a2 2 0 0 0 4 0"/>',
+  bar: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  fileout: '<path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M2 15h10"/><path d="m9 18 3-3-3-3"/>',
+  filein: '<path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M2 15h10"/><path d="m5 12-3 3 3 3"/>',
+  calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+  arrowL: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  extlink: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
+  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+  brain: '<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.44-4.14Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.44-4.14Z"/>',
+  link2: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+  bookSm: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+};
+const Icon = function(props) { return svgIcon(ICONS[props.name]); };
+
+// DATA
+var sharedFoundation = {
+  id:'shared-foundation', name:'Shared Foundation', icon:'db',
+  description:'General-purpose Reference Data APIs included automatically with any package purchase.',
+  categories:[{id:'reference-data', name:'Reference Data', apis:[
+    {name:'get-country-groups', description:'Returns a list of country groupings (e.g. European Union)'},
+    {name:'get-countries', description:'Returns a list of countries with their country code'},
+    {name:'get-country-group-members', description:'Returns a list of the member countries within a country grouping'},
+    {name:'get-currencies', description:'Returns a list of currencies and currency codes'},
+    {name:'get-incoterms', description:'Returns a list of incoterms'},
+    {name:'get-uoms', description:'Returns a list of tariff UOMs for a country'},
+  ]}]
+};
+
+var packages = [
+  {id:'compliance-screening', name:'Compliance Screening', icon:'shield', description:'Core screening against denied/restricted party lists, embargoes, and sanctions.', totalFunctional:5, totalRefData:1, categories:[
+    {id:'denied-party-screening', name:'Denied Party Screening', apis:[
+      {name:'screen-party', description:'Screens a party against denied party lists'},
+      {name:'get-denied-party-details', description:'Returns information for one or more denied parties'},
+      {name:'get-denied-party-list-details', description:'Returns information for one or more denied party lists'},
+    ]},
+    {id:'embargoes-sanctions', name:'Embargoes & Sanctions', apis:[
+      {name:'determine-embargoes-sanctions', description:'Determines embargoes and sanctions that may apply for an import or export country.'},
+      {name:'get-embargo-sanction-details', description:'Returns information for one or more embargoes or sanctions'},
+    ]},
+    {id:'compliance-ref-data', name:'Included Reference Data', apis:[
+      {name:'get-dps', description:'Returns a list of denied party lists', isReferenceData:true},
+    ]},
+  ]},
+  {id:'export-compliance', name:'Export Compliance', icon:'fileout', description:'Determine export control requirements and government authority requirements for exports.', totalFunctional:11, totalRefData:3, categories:[
+    {id:'export-controls', name:'Export Controls', apis:[
+      {name:'determine-ecn-export-controls', description:'Determines ECN-based export controls that may apply for an export country.'},
+      {name:'explain-ecn-export-control-applicability', description:'Explains why an ECN-based export control may apply', isLLM:true},
+      {name:'determine-ecn-export-control-exceptions', description:'Determines exceptions that may apply for an ECN-based export control.'},
+      {name:'get-ecn-export-control-details', description:'Returns information for one or more ECN-based export controls'},
+      {name:'get-ecn-export-control-exception-details', description:'Returns information for one or more ECN-based export control exceptions'},
+    ]},
+    {id:'export-ga-requirements', name:'Export GA Requirements', apis:[
+      {name:'determine-export-GAs', description:'Determines export government requirements that may apply'},
+      {name:'explain-export-GA-applicability', description:'Explains why an export government requirement may apply', isLLM:true},
+      {name:'get-export-GA-documents', description:'Returns the government forms/documents required'},
+      {name:'get-export-GA-hs-details', description:'Returns information for export government requirement and HS number combinations'},
+      {name:'get-export-GA-details', description:'Returns information for one or more export government requirements'},
+    ]},
+    {id:'export-ecn-validation', name:'ECN Validation (Dependency)', apis:[{name:'validate-ecn', description:'Determines the validity of an ECN number', isDependency:true}]},
+    {id:'export-hs-validation', name:'HS Validation (Dependency)', apis:[{name:'validate-hs', description:'Determines the validity of an HS number', isDependency:true}]},
+    {id:'export-ref-data', name:'Included Reference Data', apis:[
+      {name:'get-ecn-export-controls', description:'Returns a list of ECN-based export controls for an export country', isReferenceData:true},
+      {name:'get-export-GAs', description:'Returns a list of export government requirements for an export country', isReferenceData:true},
+      {name:'get-ecn-exceptions', description:'Returns a list of ECN-based export control exceptions', isReferenceData:true},
+    ]},
+  ]},
+  {id:'ecn-classification', name:'ECN Classification', icon:'finger', description:'Classify products using Export Control Numbers. Available as a separate package or add-on to Export Compliance.', totalFunctional:5, categories:[
+    {id:'ecn-classification-apis', name:'ECN Classification', apis:[
+      {name:'determine-ecn', description:'Determines if a commodity may be controlled for dual or military use purposes', isLLM:true},
+      {name:'validate-ecn', description:'Determines the validity of an ECN number', isDependency:true},
+      {name:'get-ecn-categories', description:"Returns the categories from a country's strategic goods lists"},
+      {name:'get-child-ecn', description:'Returns the child ECN numbers for a prefix ECN'},
+      {name:'get-ecn-details', description:'Returns information for one or more ECN numbers'},
+    ]},
+  ]},
+  {id:'import-compliance', name:'Import Compliance', icon:'filein', description:'Determine import government agency requirements, antidumping/countervailing duties, and tariff rate quotas.', totalFunctional:15, totalRefData:4, categories:[
+    {id:'import-ga-requirements', name:'Import GA Requirements', apis:[
+      {name:'determine-import-GAs', description:'Determines import government requirements that may apply'},
+      {name:'explain-import-GA-applicability', description:'Explains why an import government requirement may apply', isLLM:true},
+      {name:'get-import-GA-documents', description:'Returns the government forms/documents required'},
+      {name:'get-import-GA-hs-details', description:'Returns information for import government requirement and HS number combinations'},
+      {name:'get-import-GA-details', description:'Returns information for one or more import government requirements'},
+    ]},
+    {id:'add-cvd', name:'ADD/CVD', apis:[
+      {name:'determine-add-cvd', description:'Determines antidumping and countervailing duty cases that may apply'},
+      {name:'explain-add-cvd-applicability', description:'Explains why an ADD/CVD case may apply', isLLM:true},
+      {name:'determine-add-cvd-exemptions', description:'Determines ADD/CVD exemptions that may apply'},
+      {name:'get-add-cvd-case-hs-details', description:'Returns information for ADD/CVD case and HS number combinations'},
+      {name:'get-add-cvd-case-details', description:'Returns information for one or more ADD/CVD cases'},
+    ]},
+    {id:'tariff-rate-quotas', name:'Tariff Rate Quotas (TRQs)', apis:[
+      {name:'determine-TRQs', description:'Determines tariff rate quotas that may apply for an HS number'},
+      {name:'explain-TRQ-applicability', description:'Explains why a tariff rate quota may apply', isLLM:true},
+      {name:'get-TRQ-hs-details', description:'Returns information for TRQ and HS number combinations'},
+      {name:'get-TRQ-details', description:'Returns information for one or more tariff rate quotas'},
+    ]},
+    {id:'import-hs-validation', name:'HS Validation (Dependency)', apis:[{name:'validate-hs', description:'Determines the validity of an HS number', isDependency:true}]},
+    {id:'import-ref-data', name:'Included Reference Data', apis:[
+      {name:'get-import-GAs', description:'Returns a list of import government requirements', isReferenceData:true},
+      {name:'get-SPIs', description:'Returns a list of SPIs for a country', isReferenceData:true},
+      {name:'get-add-cvd-cases', description:'Returns a list of ADD and CVD cases for a country', isReferenceData:true},
+      {name:'get-TRQs', description:'Returns a list of tariff rate quotas for a country', isReferenceData:true},
+    ]},
+  ]},
+  {id:'hs-classification', name:'HS Classification', icon:'bar', description:'Classify products using Harmonized System tariff codes. Available as a separate package or add-on to Import Compliance.', totalFunctional:14, categories:[
+    {id:'hs-classification-apis', name:'HS Classification', apis:[
+      {name:'determine-hs', description:'Determines the HS classification based on product name and description', isLLM:true},
+      {name:'validate-hs', description:'Determines the validity of an HS number', isDependency:true},
+      {name:'determine-product-hs-misclassification', description:'Determines if an HS classification may be incorrect', isLLM:true},
+      {name:'determine-supplemental-hs', description:'Determines supplemental HS numbers applicable for a primary HS number'},
+      {name:'validate-supplemental-to-primary-hs', description:'Determines if supplemental HS numbers are correctly mapped to a primary HS number'},
+      {name:'search-tariff', description:'Returns possible HS classifications based on a keyword search'},
+      {name:'get-hs-chapters', description:'Returns the HS chapters for the tariff of an import or export country'},
+      {name:'get-hs-subtree', description:'Returns the child HS numbers in a tree structure for an HS prefix'},
+      {name:'get-child-hs', description:'Returns the child HS numbers that fall under an HS prefix'},
+      {name:'get-path-to-hs', description:'Returns the HS nodes from chapter to final HS number'},
+      {name:'get-tariff-notes', description:'Returns the tariff notes for a chapter, heading, subheading or HS number'},
+      {name:'source-to-target-country-hs-map', description:'Maps an HS number of a source country to equivalent HS numbers of a target country'},
+      {name:'get-hs-details', description:'Returns information for one or more HS numbers'},
+      {name:'get-supplemental-hs-details', description:'Returns information for one or more supplemental HS numbers'},
+    ]},
+  ]},
+  {id:'landed-cost', name:'Landed Cost', icon:'calc', description:'Calculate total landed cost including duties, taxes, fees, and supporting conversions.', totalFunctional:21, totalRefData:3, categories:[
+    {id:'duties', name:'Duties', apis:[
+      {name:'determine-duties', description:'Determines import duties and SPIs that may apply for an HS number'},
+      {name:'determine-duty-exemptions', description:'Determines duty exemptions or reductions that may apply'},
+      {name:'get-spi-hs-details', description:'Returns information for one or more duties or SPIs for a given HS number'},
+      {name:'get-spis-details', description:'Returns information for one or more duties or SPIs'},
+    ]},
+    {id:'taxes', name:'Taxes', apis:[
+      {name:'determine-taxes', description:'Determines taxes that may apply for an HS number'},
+      {name:'determine-tax-exemptions', description:'Determines tax exemptions or reductions that may apply'},
+      {name:'get-tax-hs-details', description:'Returns information for one or more taxes for a given HS number'},
+      {name:'get-tax-details', description:'Returns information for one or more taxes'},
+    ]},
+    {id:'fees', name:'Fees', apis:[
+      {name:'determine-fees', description:'Determines fees that may apply for an HS number'},
+      {name:'determine-fee-exemptions', description:'Determines fee exemptions or reductions that may apply'},
+      {name:'get-fee-hs-details', description:'Returns information for one or more fees for a given HS number'},
+      {name:'get-fee-details', description:'Returns information for one or more fees'},
+    ]},
+    {id:'transaction-fees', name:'Transaction Fees', apis:[
+      {name:'determine-transaction-fees', description:'Determines transaction-level fees that may apply for an import country'},
+      {name:'determine-transaction-fee-exemptions', description:'Determines transaction-level fee exemptions or reductions'},
+      {name:'get-transaction-fee-hs-details', description:'Returns information for one or more transaction-level fees for a given HS number'},
+      {name:'get-transaction-fee-details', description:'Returns information for one or more transaction-level fees'},
+    ]},
+    {id:'calculation', name:'Calculation APIs', apis:[
+      {name:'calculate-landed-cost', description:'Performs a comprehensive landed cost calculation for a commodity'},
+      {name:'calculate-duty', description:'Calculates the duty for an HS number and import country'},
+      {name:'calculate-taxes', description:'Calculates the taxes for an HS number and import country'},
+      {name:'calculate-fees', description:'Calculates the fees for an HS number and import country'},
+      {name:'calculate-transaction-fees', description:'Calculates the transaction-level fees for an import country'},
+    ]},
+    {id:'supporting-uoms', name:'UOMs (Supporting)', apis:[
+      {name:'get-hs-uom', description:'Returns the UOMs for an HS number'},
+      {name:'convert-uom', description:'Converts the quantity from one UOM to another UOM'},
+      {name:'get-uom-details', description:'Returns information for one or more UOMs'},
+    ]},
+    {id:'supporting-incoterms', name:'Incoterms (Supporting)', apis:[
+      {name:'get-included-charges-by-incoterm', description:'Returns the charges that are included in an incoterm'},
+      {name:'get-charge-adjustments', description:'Returns charge adjustments required to convert a source incoterm to a target incoterm'},
+      {name:'get-charge-adjustment-details', description:'Returns information for one or more charge adjustments'},
+      {name:'convert-incoterm-value', description:'Converts a source incoterm value to a target incoterm value'},
+    ]},
+    {id:'supporting-currency', name:'Currency (Supporting)', apis:[
+      {name:'convert-currency', description:'Converts a value from a source currency to a target currency'},
+    ]},
+    {id:'landed-cost-ref-data', name:'Included Reference Data', apis:[
+      {name:'get-taxes', description:'Returns a list of taxes for a country', isReferenceData:true},
+      {name:'get-fees', description:'Returns a list of fees for a country', isReferenceData:true},
+      {name:'get-charges', description:'Returns a list of supported charges', isReferenceData:true},
+    ]},
+  ]},
+];
+
+var allPackages = [sharedFoundation].concat(packages);
+function getPackageById(id) { return allPackages.find(function(p){return p.id===id;}); }
+function getCategoryById(pkgId, catId) { var p=getPackageById(pkgId); return p && p.categories.find(function(c){return c.id===catId;}); }
+
+var guides = [
+  {id:'compute-landed-cost', title:'Compute Total Landed Costs for a Shipment', description:'Walk through the full workflow to calculate duties, taxes, fees, and total landed cost for a commodity being imported into a country.', icon:'calc', packages:['Landed Cost','Shared Foundation'], steps:[
+    {title:'Validate the HS number', description:'Confirm the HS number is valid for the destination country.', apiCall:'validate-hs', pkg:'Landed Cost'},
+    {title:'Determine applicable duties', description:'Retrieve all duties and SPIs that apply to your HS number.', apiCall:'determine-duties', pkg:'Landed Cost'},
+    {title:'Check for duty exemptions', description:'Determine whether any duty exemptions or reductions apply.', apiCall:'determine-duty-exemptions', pkg:'Landed Cost'},
+    {title:'Determine applicable taxes', description:'Retrieve all taxes (VAT, GST, etc.) that apply to the commodity.', apiCall:'determine-taxes', pkg:'Landed Cost'},
+    {title:'Determine applicable fees', description:'Retrieve all fees (merchandise processing, harbor maintenance, etc.).', apiCall:'determine-fees', pkg:'Landed Cost'},
+    {title:'Calculate total landed cost', description:'Pass all commodity details to calculate the total cost including duties, taxes, and fees.', apiCall:'calculate-landed-cost', pkg:'Landed Cost'},
+  ]},
+  {id:'screen-supplier-before-po', title:'Screen a Supplier Before PO Creation', description:'Ensure a trading partner is not on any denied or restricted party lists before issuing a purchase order.', icon:'shield', packages:['Compliance Screening'], steps:[
+    {title:'Collect supplier details', description:'Gather the supplier name, address, country, and any known aliases.'},
+    {title:'Screen the party', description:'Submit supplier details to check against all active denied party lists.', apiCall:'screen-party', pkg:'Compliance Screening'},
+    {title:'Review potential matches', description:'Retrieve detailed information about each denied party entry.', apiCall:'get-denied-party-details', pkg:'Compliance Screening'},
+    {title:'Check embargoes and sanctions', description:'Verify that no embargoes or sanctions apply to the supplier country.', apiCall:'determine-embargoes-sanctions', pkg:'Compliance Screening'},
+    {title:'Make a go / no-go decision', description:'Based on the screening results, decide whether to proceed with PO creation.'},
+  ]},
+  {id:'classify-product-export', title:'Classify a Product for Export Controls', description:'Determine the correct ECN classification for a product and identify any export controls that apply.', icon:'finger', packages:['ECN Classification','Export Compliance'], steps:[
+    {title:'Classify the product', description:'Get a suggested ECN number based on product name and description.', apiCall:'determine-ecn', pkg:'ECN Classification'},
+    {title:'Validate the ECN', description:'Confirm the suggested ECN is valid for the export country strategic goods list.', apiCall:'validate-ecn', pkg:'ECN Classification'},
+    {title:'Determine export controls', description:'Check what export controls apply to the classified ECN.', apiCall:'determine-ecn-export-controls', pkg:'Export Compliance'},
+    {title:'Understand why controls apply', description:'Get an AI-powered explanation of the rationale behind each applicable export control.', apiCall:'explain-ecn-export-control-applicability', pkg:'Export Compliance'},
+    {title:'Check for exceptions', description:'Determine whether any license exceptions apply.', apiCall:'determine-ecn-export-control-exceptions', pkg:'Export Compliance'},
+  ]},
+  {id:'determine-import-requirements', title:'Determine Import Requirements for a Product', description:'Identify all government agency requirements, trade remedies, and quotas that apply when importing a product.', icon:'filein', packages:['Import Compliance','HS Classification'], steps:[
+    {title:'Classify the product', description:'Determine the correct tariff code for the product in the import country.', apiCall:'determine-hs', pkg:'HS Classification'},
+    {title:'Determine government agency requirements', description:'Identify which government agencies have requirements for the HS number.', apiCall:'determine-import-GAs', pkg:'Import Compliance'},
+    {title:'Check for ADD/CVD cases', description:'Determine if antidumping or countervailing duty cases apply.', apiCall:'determine-add-cvd', pkg:'Import Compliance'},
+    {title:'Check tariff rate quotas', description:'Identify any tariff rate quotas that may provide reduced duty rates.', apiCall:'determine-TRQs', pkg:'Import Compliance'},
+    {title:'Retrieve required documents', description:'Get the list of government forms and documents that need to be filed.', apiCall:'get-import-GA-documents', pkg:'Import Compliance'},
+  ]},
+];
+function getGuideById(id) { return guides.find(function(g){return g.id===id;}); }
+
+var apiDocs = {
+  'determine-duties': {
+    overview: 'The Determine Duties API returns applicable import duty programs—General Rate (GR) and Special Program Indicators (SPI)—for a given HS code, country of import, and country of origin at an optional effective date.',
+    keyCapabilities: ['Determine general (GR) and special program (SPI) import duty applicability','Return duty codes, descriptions, and rate expressions','Provide system decision (Yes/No/Maybe) with rationale','Accept country of origin, country of import, HS code, and optional effective date','Standardized JSON array output for integration'],
+    dataModel: { name:'DutyDeterminationResponseDTO', fields:[
+      {name:'code', type:'string', description:'Duty program code (e.g., GR or SPI code). May be null.'},
+      {name:'description', type:'string', description:'Human-readable duty description. May be null.'},
+      {name:'dutyRateExpression', type:'string', description:'Duty rate expression (ad-valorem/specific/mixed). May be null.'},
+      {name:'systemDecision', type:'string', description:'System decision: Yes | No | Maybe. May be null.'},
+      {name:'systemDecisionRationale', type:'string', description:'Rationale: Classification | Keyword | Classification,Keyword. May be null.'},
+    ]},
+    endpoint: {method:'GET', path:'/trade-service/api/v1/determine-duties', description:'Determines which import duty programs (GR/SPI) apply based on origin, import, HS code, and optional effective date.'},
+    queryParameters: [
+      {name:'countryOfOriginCode', type:'string', required:true, description:'ISO code for country of origin.'},
+      {name:'countryOfImportCode', type:'string', required:true, description:'ISO code for country of import.'},
+      {name:'hsCode', type:'string', required:true, description:'HS code for which import duties are to be determined.'},
+      {name:'effectiveDate', type:'string (date)', required:false, description:'Import date (defaults to today). Format: YYYY-MM-DD.'},
+    ],
+    responses: [
+      {http:'200', code:'OK', when:'Successful lookup', notes:'Array of DutyDeterminationResponseDTO'},
+      {http:'400', code:'Bad Request', when:'Missing/invalid input', notes:'ProblemDetails'},
+      {http:'500', code:'Server Error', when:'Unexpected error', notes:'ProblemDetails'},
+    ],
+    requestExample: {label:'Request Example (cURL)', code:"curl -G 'https://cwcgateway-dev-2.wtg.zone/trade-service/api/v1/determine-duties' \\\n  -H 'X-Api-Key: YOUR_API_KEY' \\\n  --data-urlencode 'countryOfOriginCode=CN' \\\n  --data-urlencode 'countryOfImportCode=US' \\\n  --data-urlencode 'hsCode=850440' \\\n  --data-urlencode 'effectiveDate=2026-03-09'"},
+    successExample: {label:'Success 200 Example (JSON)', code:'[\n  {\n    "code": "GR",\n    "description": "General Rate of Duty",\n    "dutyRateExpression": "5%",\n    "systemDecision": "Yes",\n    "systemDecisionRationale": "Classification"\n  },\n  {\n    "code": "SPI-AU",\n    "description": "Australia Preferential Program",\n    "dutyRateExpression": "0%",\n    "systemDecision": "Maybe",\n    "systemDecisionRationale": "Keyword"\n  }\n]'},
+    emptyExample: {label:'No Case Found — 200 Example (JSON)', code:'[]'},
+    errorEnvelope: '{\n  "type": "string",\n  "title": "string",\n  "status": 0,\n  "detail": "string",\n  "instance": "string"\n}',
+    commonErrors: [
+      {http:'400', code:'INVALID_PARAMETER', meaning:'Missing/invalid field', action:'Fix request and retry'},
+      {http:'401', code:'INVALID_TOKEN', meaning:'Token missing/expired', action:'Refresh token'},
+      {http:'429', code:'RATE_LIMIT_EXCEEDED', meaning:'Too many requests', action:'Backoff and retry'},
+    ],
+    codeSamples: [
+      {label:'JavaScript (fetch)', code:"const url = new URL('https://cwcgateway-dev-2.wtg.zone/trade-service/api/v1/determine-duties');\nurl.searchParams.set('countryOfOriginCode', 'CN');\nurl.searchParams.set('countryOfImportCode', 'US');\nurl.searchParams.set('hsCode', '850440');\nurl.searchParams.set('effectiveDate', '2026-03-09');\n\nconst res = await fetch(url, {\n  headers: { 'X-Api-Key': 'YOUR_API_KEY' }\n});\nconst data = await res.json();\nconsole.log(data);"},
+      {label:'Python (requests)', code:"import requests\n\nparams = {\n    'countryOfOriginCode': 'CN',\n    'countryOfImportCode': 'US',\n    'hsCode': '850440',\n    'effectiveDate': '2026-03-09'\n}\n\nresp = requests.get(\n    'https://cwcgateway-dev-2.wtg.zone/trade-service/api/v1/determine-duties',\n    headers={'X-Api-Key': 'YOUR_API_KEY'},\n    params=params,\n    timeout=30\n)\nprint(resp.status_code, resp.json())"},
+    ],
+    changelog: [{date:'2026-03-09', change:'Initial release with rich documentation.'}],
+  }
+};
+
+// ROUTING
+function parseRoute() {
+  var hash = window.location.hash.replace(/^#/,'') || '/';
+  if (hash === '/') return {page:'home'};
+  if (hash === '/elearning') return {page:'elearning'};
+  if (hash === '/quick-start') return {page:'quickstart'};
+  if (hash === '/guides') return {page:'guides'};
+  var gm = hash.match(/^\/guides\/(.+)$/); if (gm) return {page:'guide', id:gm[1]};
+  var cm = hash.match(/^\/package\/([^/]+)\/category\/(.+)$/); if (cm) return {page:'category', pkgId:cm[1], catId:cm[2]};
+  var pm = hash.match(/^\/package\/(.+)$/); if (pm) return {page:'package', pkgId:pm[1]};
+  return {page:'404'};
+}
+function nav(path) { window.location.hash = path; }
+
+// COMPONENTS
+function NavBtn(props) {
+  var isActive = props.path === '/' ? props.current === '/' : props.current.startsWith(props.path);
+  return e('button', {className:'nav-btn'+(isActive?' active':''), onClick:function(){nav(props.path);}, title:props.label},
+    e(Icon, {name:props.iconName}),
+    e('span', {className:'nav-tooltip'}, props.label)
+  );
+}
+
+function PkgCard(props) {
+  return e('div', {className:'card clickable', onClick:function(){nav(props.href);}, style:{display:'flex',flexDirection:'column'}},
+    e('div', {style:{display:'flex',alignItems:'center',gap:12,marginBottom:8}},
+      e('div', {className:'icon-box'}, e(Icon,{name:props.iconName})),
+      e('span', {className:'card-title'}, props.title)
+    ),
+    e('p', {className:'card-desc'}, props.description),
+    e('span', {className:'explore-link'}, 'Explore ', e(Icon,{name:'arrowR'}))
+  );
+}
+
+function HomePage() {
+  var tiles = [
+    {title:'eLearning', description:'Interactive learning resources and training materials for the Global Trade APIs.', iconName:'grad', href:'/elearning'},
+    {title:'Quick Start Guide', description:'Get up and running with the Global Trade APIs in minutes. Step-by-step instructions and examples.', iconName:'rocket', href:'/quick-start'},
+    {title:'How-to Guides', description:'Business workflow guides showing how to chain APIs together for real-world trade compliance scenarios.', iconName:'book', href:'/guides'},
+    {title:sharedFoundation.name, description:sharedFoundation.description, iconName:'db', href:'/package/shared-foundation'},
+  ].concat(['ecn-classification','hs-classification','compliance-screening','export-compliance','import-compliance','landed-cost'].map(function(id){
+    var p = packages.find(function(x){return x.id===id;});
+    return {title:p.name, description:p.description, iconName:p.icon, href:'/package/'+p.id};
+  }));
+  return e('div', null,
+    e('h1', {className:'page-title'}, 'Welcome to Trade Services Portal'),
+    e('p', {className:'page-subtitle'}, 'Tools and documentation for global trade compliance, landed cost calculations, and HS classification.'),
+    e('div', {className:'grid-2'}, tiles.map(function(t,i){ return e(PkgCard, {key:i, title:t.title, description:t.description, iconName:t.iconName, href:t.href}); }))
+  );
+}
+
+function ELearningPage() {
+  return e('div', null,
+    e('button', {className:'back-btn', onClick:function(){nav('/');}}, e(Icon,{name:'arrowL'}), ' Back to Home'),
+    e('h1', {className:'page-title'}, 'eLearning'),
+    e('p', {className:'page-subtitle'}, 'Interactive learning resources and training materials.'),
+    e('div', {className:'placeholder', style:{marginTop:60}},
+      e('div', {style:{fontSize:48,marginBottom:16}}, '\uD83C\uDF93'),
+      e('h2', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:22,fontWeight:700}}, 'Coming Soon'),
+      e('p', {className:'text-muted mt-2'}, 'Interactive eLearning content is being prepared. Check back soon.')
+    )
+  );
+}
+
+var qsSteps = [
+  {title:'1. Get Your API Key', content:'Sign up for a WiseTech Global Trade API account and generate your API key from the developer dashboard. Your API key is required for all requests.', code:null},
+  {title:'2. Set Up Authentication', content:'API keys are created and managed in the Developer Dashboard. Include your API key in the Authorization header of every request.', code:'curl -H "Authorization: Bearer YOUR_API_KEY" \\\n     -H "Content-Type: application/json" \\\n     https://api.wisetechglobal.com/v1/get-countries'},
+  {title:'3. Environments', content:'Use the development environment for testing and integration.', code:'Development: https://cwcgateway-dev-2.wtg.zone/'},
+  {title:'4. Make Your First Request', content:'Start with a simple reference data call to verify your connection. The get-countries endpoint returns a list of all supported countries.', code:'fetch("https://api.wisetechglobal.com/v1/get-countries", {\n  method: "GET",\n  headers: {\n    "Authorization": "Bearer YOUR_API_KEY",\n    "Content-Type": "application/json"\n  }\n})\n.then(res => res.json())\n.then(data => console.log(data));'},
+  {title:'5. Explore More APIs', content:'Browse the full API documentation for each package to discover all available endpoints.', code:null},
+];
+
+function QuickStartPage() {
+  return e('div', null,
+    e('button', {className:'back-btn', onClick:function(){nav('/');}}, e(Icon,{name:'arrowL'}), ' Back to Home'),
+    e('h1', {className:'page-title'}, 'Quick Start Guide'),
+    e('p', {className:'page-subtitle'}, 'Get up and running with the WiseTech Global Trade APIs in minutes.'),
+    e('div', {className:'stack'},
+      qsSteps.map(function(step,i){
+        return e('div', {key:i, className:'card'},
+          e('div', {style:{display:'flex',gap:12}},
+            e('div', {style:{color:'var(--primary)',flexShrink:0,marginTop:2}}, e(Icon,{name:'check'})),
+            e('div', {style:{flex:1}},
+              e('div', {className:'section-title'}, step.title),
+              e('p', {className:'text-sm text-muted', style:{marginTop:8,lineHeight:1.6}}, step.content),
+              step.code ? e('pre', {style:{marginTop:12}}, step.code) : null
+            )
+          )
+        );
+      })
+    )
+  );
+}
+
+function GuidesPage() {
+  return e('div', null,
+    e('h1', {className:'page-title'}, 'How-to Guides'),
+    e('p', {className:'page-subtitle'}, 'Step-by-step business workflows showing how to chain APIs together to solve real-world trade compliance scenarios.'),
+    e('div', {className:'stack'},
+      guides.map(function(g){
+        return e('div', {key:g.id, className:'card clickable', style:{display:'flex',alignItems:'flex-start',gap:16}, onClick:function(){nav('/guides/'+g.id);}},
+          e('div', {className:'icon-box', style:{flexShrink:0}}, e(Icon,{name:g.icon})),
+          e('div', {style:{flex:1}},
+            e('div', {className:'card-title'}, g.title),
+            e('p', {className:'text-sm text-muted', style:{marginTop:8,lineHeight:1.6}}, g.description),
+            e('div', {style:{display:'flex',flexWrap:'wrap',gap:8,marginTop:12}},
+              g.packages.map(function(p){ return e('span', {key:p, className:'badge badge-secondary'}, p); }).concat([
+                e('span', {key:'steps', className:'badge badge-outline'}, g.steps.length+' steps')
+              ])
+            )
+          ),
+          e('div', {style:{color:'var(--muted-fg)',marginTop:2,flexShrink:0}}, e(Icon,{name:'arrowR'}))
+        );
+      })
+    )
+  );
+}
+
+function GuideDetailPage(props) {
+  var guide = getGuideById(props.id);
+  if (!guide) return e('div', {style:{textAlign:'center',padding:80}},
+    e('p', {className:'text-muted'}, 'Guide not found.'),
+    e('button', {className:'back-btn', style:{display:'inline-flex',marginTop:16}, onClick:function(){nav('/guides');}}, e(Icon,{name:'arrowL'}), ' Back to Guides')
+  );
+  return e('div', null,
+    e('button', {className:'back-btn', onClick:function(){nav('/guides');}}, e(Icon,{name:'arrowL'}), ' Back to How-to Guides'),
+    e('h1', {className:'page-title'}, guide.title),
+    e('p', {className:'page-subtitle'}, guide.description),
+    e('div', {style:{display:'flex',flexWrap:'wrap',gap:8,marginTop:12}},
+      guide.packages.map(function(p){ return e('span', {key:p, className:'badge badge-secondary'}, p); })
+    ),
+    e('div', {className:'timeline'},
+      guide.steps.map(function(step,i){
+        return e('div', {key:i, className:'timeline-step'},
+          e('div', {className:'step-num'}, i+1),
+          e('div', {className:'card'},
+            e('div', {style:{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:15}}, step.title),
+            e('p', {className:'text-sm text-muted', style:{marginTop:8,lineHeight:1.6}}, step.description),
+            step.apiCall ? e('div', {style:{display:'flex',alignItems:'center',flexWrap:'wrap',gap:12,marginTop:16}},
+              e('span', {className:'step-api'}, e(Icon,{name:'terminal'}), ' '+step.apiCall),
+              step.pkg ? e('span', {className:'badge badge-outline'}, step.pkg) : null,
+              e('a', {href:'https://api.example.com/swagger#/'+step.apiCall, target:'_blank', rel:'noreferrer', className:'ext-link', style:{fontSize:12}}, 'Try it out ', e(Icon,{name:'extlink'}))
+            ) : null
+          )
+        );
+      })
+    )
+  );
+}
+
+function PackagePage(props) {
+  var pkg = getPackageById(props.pkgId);
+  if (!pkg) return e('div', {className:'text-muted', style:{textAlign:'center',padding:80}}, 'Package not found.');
+  return e('div', null,
+    e('button', {className:'back-btn', onClick:function(){nav('/');}}, e(Icon,{name:'arrowL'}), ' Back to Home'),
+    e('h1', {className:'page-title'}, pkg.name),
+    e('p', {className:'page-subtitle'}, pkg.description),
+    pkg.totalFunctional ? e('p', {className:'text-sm text-muted', style:{marginTop:8}}, pkg.totalFunctional+' functional APIs'+(pkg.totalRefData?' + '+pkg.totalRefData+' reference data APIs':'')+' + Shared Foundation') : null,
+    e('div', {className:'grid-2'},
+      pkg.categories.map(function(cat){
+        return e('div', {key:cat.id, className:'card clickable', style:{display:'flex',flexDirection:'column'}, onClick:function(){nav('/package/'+pkg.id+'/category/'+cat.id);}},
+          e('div', {style:{display:'flex',alignItems:'center',gap:12,marginBottom:8}},
+            e('div', {className:'icon-box'}, e(Icon,{name:'layers'})),
+            e('span', {className:'card-title'}, cat.name)
+          ),
+          e('p', {className:'card-desc'}, cat.apis.length+' API'+(cat.apis.length!==1?'s':'')),
+          e('span', {className:'explore-link'}, 'View APIs ', e(Icon,{name:'arrowR'}))
+        );
+      })
+    )
+  );
+}
+
+function RichDoc(props) {
+  var doc = props.doc;
+  return e('div', {className:'rich-doc'},
+    e('div', null,
+      e('div', {className:'doc-h'}, '1. Overview'),
+      e('p', {className:'text-sm text-muted', style:{lineHeight:1.6}}, doc.overview),
+      e('div', {className:'doc-h', style:{marginTop:12}}, 'Key Capabilities'),
+      doc.keyCapabilities.map(function(c,i){ return e('div', {key:i, className:'check-item'}, e(Icon,{name:'check'}), c); })
+    ),
+    doc.dataModel ? e('div', null,
+      e('div', {className:'doc-h'}, '2. Data Model'),
+      e('code', {style:{fontFamily:'ui-monospace,monospace',fontSize:12,color:'var(--muted-fg)'}}, doc.dataModel.name),
+      e('div', {style:{overflowX:'auto',marginTop:8}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'Field'), e('th',null,'Type'), e('th',null,'Description'))),
+          e('tbody', null, doc.dataModel.fields.map(function(f){ return e('tr',{key:f.name}, e('td',{className:'mono'},f.name), e('td',null,f.type), e('td',null,f.description)); }))
+        )
+      )
+    ) : null,
+    e('div', null,
+      e('div', {className:'doc-h'}, '3. Endpoint'),
+      e('code', {className:'endpoint-code'}, e('span',{className:'method'},doc.endpoint.method), ' '+doc.endpoint.path),
+      e('p', {className:'text-sm text-muted', style:{marginTop:8}}, doc.endpoint.description),
+      e('div', {className:'doc-h', style:{marginTop:12}}, 'Query Parameters'),
+      e('div', {style:{overflowX:'auto',marginTop:4}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'Name'), e('th',null,'Type'), e('th',null,'Required'), e('th',null,'Description'))),
+          e('tbody', null, doc.queryParameters.map(function(p){ return e('tr',{key:p.name}, e('td',{className:'mono'},p.name), e('td',null,p.type), e('td',null,p.required?'Yes':'No'), e('td',null,p.description)); }))
+        )
+      ),
+      e('div', {className:'doc-h', style:{marginTop:12}}, 'Responses'),
+      e('div', {style:{overflowX:'auto',marginTop:4}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'HTTP'), e('th',null,'Code'), e('th',null,'When'), e('th',null,'Notes'))),
+          e('tbody', null, doc.responses.map(function(r){ return e('tr',{key:r.http}, e('td',{className:'mono'},r.http), e('td',null,r.code), e('td',null,r.when), e('td',null,r.notes)); }))
+        )
+      )
+    ),
+    e('div', null, e('div',{className:'doc-h'},doc.requestExample.label), e('pre',{style:{marginTop:4}},doc.requestExample.code)),
+    e('div', null, e('div',{className:'doc-h'},doc.successExample.label), e('pre',{style:{marginTop:4}},doc.successExample.code)),
+    doc.emptyExample ? e('div', null, e('div',{className:'doc-h'},doc.emptyExample.label), e('pre',{style:{marginTop:4}},doc.emptyExample.code)) : null,
+    e('div', null,
+      e('div', {className:'doc-h'}, '4. Errors'),
+      doc.errorEnvelope ? e('div', null,
+        e('div', {className:'doc-h', style:{fontWeight:500,marginTop:8}}, 'Standard Error Envelope (JSON)'),
+        e('pre', {style:{marginTop:4}}, doc.errorEnvelope)
+      ) : null,
+      e('div', {className:'doc-h', style:{marginTop:12}}, 'Common Errors'),
+      e('div', {style:{overflowX:'auto',marginTop:4}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'HTTP'), e('th',null,'Error Code'), e('th',null,'Meaning'), e('th',null,'Suggested Action'))),
+          e('tbody', null, doc.commonErrors.map(function(er){ return e('tr',{key:er.code}, e('td',{className:'mono'},er.http), e('td',{className:'mono'},er.code), e('td',null,er.meaning), e('td',null,er.action)); }))
+        )
+      )
+    ),
+    doc.codeSamples.length > 0 ? e('div', null,
+      e('div', {className:'doc-h'}, '5. SDKs & Code Samples'),
+      doc.codeSamples.map(function(s){ return e('div',{key:s.label,style:{marginTop:12}}, e('div',{className:'doc-h',style:{fontWeight:500}},s.label), e('pre',{style:{marginTop:4}},s.code)); })
+    ) : null,
+    doc.changelog.length > 0 ? e('div', null,
+      e('div', {className:'doc-h'}, '6. Changelog'),
+      e('div', {style:{overflowX:'auto',marginTop:4}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'Date'), e('th',null,'Change'))),
+          e('tbody', null, doc.changelog.map(function(c){ return e('tr',{key:c.date}, e('td',{className:'mono'},c.date), e('td',null,c.change)); }))
+        )
+      )
+    ) : null
+  );
+}
+
+function DefaultDoc(props) {
+  return e('div', {className:'rich-doc'},
+    e('div', null, e('div',{className:'doc-h'},'Endpoint'), e('code',{className:'endpoint-code'},'POST /api/v1/'+props.apiName)),
+    e('div', null, e('div',{className:'doc-h'},'Request Headers'), e('pre',{style:{marginTop:4}},'Authorization: Bearer <your-api-key>\nContent-Type: application/json')),
+    e('div', null, e('div',{className:'doc-h'},'Request Body (Example)'), e('pre',{style:{marginTop:4}},'{\n  "country": "US",\n  "query": "example-parameter"\n}')),
+    e('div', null, e('div',{className:'doc-h'},'Response (Example)'), e('pre',{style:{marginTop:4}},'{\n  "status": "success",\n  "data": { "results": [{ "id": "1", "name": "Sample result" }] }\n}')),
+    e('div', null,
+      e('div', {className:'doc-h'}, 'Error Codes'),
+      e('div', {style:{overflowX:'auto',marginTop:4}},
+        e('table', {className:'doc-table'},
+          e('thead', null, e('tr', null, e('th',null,'Code'), e('th',null,'Description'))),
+          e('tbody', null,
+            e('tr',null,e('td',{className:'mono'},'400'),e('td',null,'Bad Request — Invalid parameters')),
+            e('tr',null,e('td',{className:'mono'},'401'),e('td',null,'Unauthorized — Invalid or missing API key')),
+            e('tr',null,e('td',{className:'mono'},'404'),e('td',null,'Not Found — Resource not found')),
+            e('tr',null,e('td',{className:'mono'},'500'),e('td',null,'Internal Server Error'))
+          )
+        )
+      )
+    )
+  );
+}
+
+function CategoryPage(props) {
+  var pkg = getPackageById(props.pkgId);
+  var cat = getCategoryById(props.pkgId, props.catId);
+  if (!pkg || !cat) return e('div', {className:'text-muted', style:{textAlign:'center',padding:80}}, 'Category not found.');
+  return e('div', null,
+    e('button', {className:'back-btn', onClick:function(){nav('/package/'+props.pkgId);}}, e(Icon,{name:'arrowL'}), ' Back to '+pkg.name),
+    e('h1', {className:'page-title'}, cat.name),
+    e('p', {className:'page-subtitle'}, cat.apis.length+' API endpoint'+(cat.apis.length!==1?'s':'')+' in '+pkg.name),
+    e('div', {className:'stack'},
+      cat.apis.map(function(api){
+        var richDoc = apiDocs[api.name];
+        return e('div', {key:api.name, className:'card'},
+          e('div', {style:{flex:1}},
+            e('div', {style:{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}},
+              e('span', {className:'api-name'}, api.name),
+              api.isLLM ? e('span', {className:'badge badge-secondary'}, e(Icon,{name:'brain'}), ' LLM') : null,
+              api.isDependency ? e('span', {className:'badge badge-outline'}, e(Icon,{name:'link2'}), ' Dependency') : null,
+              api.isReferenceData ? e('span', {className:'badge badge-outline'}, e(Icon,{name:'bookSm'}), ' Reference Data') : null
+            ),
+            e('p', {className:'text-sm text-muted', style:{marginTop:8,lineHeight:1.6}}, api.description)
+          ),
+          e('div', {style:{display:'flex',alignItems:'center',gap:16,marginTop:16}},
+            e('a', {href:'https://api.example.com/swagger#/'+api.name, target:'_blank', rel:'noreferrer', className:'ext-link'}, 'Try it out ', e(Icon,{name:'extlink'}))
+          ),
+          e('details', null,
+            e('summary', null, e(Icon,{name:'zap'}), ' View API Documentation'),
+            richDoc ? e(RichDoc, {doc:richDoc}) : e(DefaultDoc, {apiName:api.name})
+          )
+        );
+      })
+    )
+  );
+}
+
+function NotFoundPage() {
+  return e('div', {style:{textAlign:'center',padding:'80px 20px'}},
+    e('h1', {style:{fontSize:48,fontWeight:700,marginBottom:16}}, '404'),
+    e('p', {className:'text-muted', style:{fontSize:18,marginBottom:16}}, 'Page not found'),
+    e('button', {className:'back-btn', style:{display:'inline-flex'}, onClick:function(){nav('/');}}, e(Icon,{name:'arrowL'}), ' Return to Home')
+  );
+}
+
+var navItems = [
+  {iconName:'home', label:'Home', path:'/'},
+  {iconName:'grad', label:'eLearning', path:'/elearning'},
+  {iconName:'rocket', label:'Quick Start Guide', path:'/quick-start'},
+  {iconName:'book', label:'How-to Guides', path:'/guides'},
+  {iconName:'db', label:'Shared Foundation', path:'/package/shared-foundation'},
+  {iconName:'finger', label:'ECN Classification', path:'/package/ecn-classification'},
+  {iconName:'bar', label:'HS Classification', path:'/package/hs-classification'},
+  {iconName:'shield', label:'Compliance Screening', path:'/package/compliance-screening'},
+  {iconName:'fileout', label:'Export Compliance', path:'/package/export-compliance'},
+  {iconName:'filein', label:'Import Compliance', path:'/package/import-compliance'},
+  {iconName:'calc', label:'Landed Cost', path:'/package/landed-cost'},
+];
+
+function App() {
+  var routeState = useState(parseRoute);
+  var route = routeState[0];
+  var setRoute = routeState[1];
+
+  useEffect(function() {
+    function handler() { setRoute(parseRoute()); }
+    window.addEventListener('hashchange', handler);
+    return function() { window.removeEventListener('hashchange', handler); };
+  }, []);
+
+  var current = window.location.hash.replace(/^#/,'') || '/';
+
+  function renderPage() {
+    switch(route.page) {
+      case 'home': return e(HomePage);
+      case 'elearning': return e(ELearningPage);
+      case 'quickstart': return e(QuickStartPage);
+      case 'guides': return e(GuidesPage);
+      case 'guide': return e(GuideDetailPage, {id:route.id});
+      case 'package': return e(PackagePage, {pkgId:route.pkgId});
+      case 'category': return e(CategoryPage, {pkgId:route.pkgId, catId:route.catId});
+      default: return e(NotFoundPage);
+    }
+  }
+
+  return e('div', {className:'app'},
+    e('aside', {className:'sidebar'},
+      e('div', {className:'sidebar-logo'}, 'GT'),
+      navItems.map(function(item){ return e(NavBtn, {key:item.path, iconName:item.iconName, label:item.label, path:item.path, current:current}); })
+    ),
+    e('main', {className:'main'},
+      e('div', {className:'content'}, renderPage())
+    )
+  );
+}
+
+var root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(e(App));
+</script>
+</body>
+</html>
